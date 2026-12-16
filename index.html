@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Razer Vortex Chroma Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Orologio con barra interna arcobaleno -->
+  <div id="clock-container" class="hud-card">
+    <div id="clock-accent-bar"></div>
+    <div id="clock-text">
+      <div id="time">20:30</div>
+      <div id="date">WEDNESDAY, DECEMBER 16</div>
+    </div>
+  </div>
+
+  <!-- Widget Musicale con equalizzatore grande a sinistra e testo allineato a sinistra -->
+  <div id="media-container" class="hud-card">
+    <div class="big-eq" id="big-eq">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div id="media-info">
+      <div id="media-label">NOW PLAYING</div>
+      <div id="media-title">Track Title</div>
+      <div id="media-artist">Artist</div>
+      <div id="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+    <img id="media-art" src="" alt="Cover">
+  </div>
+
+  <script src="modules/AudioEngine.js"></script>
+  <script src="modules/VortexShader.js"></script>
+  <script src="modules/OverlayFX.js"></script>
+  <script src="modules/HudController.js"></script>
+  <script src="modules/ChromaSync.js"></script>
+  <script src="modules/main.js"></script>
+</body>
+</html>

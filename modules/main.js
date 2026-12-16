@@ -1,0 +1,159 @@
+const config = {
+  visualizerStyle: 'bars',
+  colorMode: 'rgb',         // 'rgb' | 'dual' | 'single'
+  customHue: 195,           // Blu ciano default
+  secondaryHue: 278,        // Viola default
+  showClock: true,
+  showMedia: true,
+  hudHoverFade: true,
+  hudBottomOffset: 78,
+  hudScale: 1.0,
+  radiusMultiplier: 1.0,
+  sensitivity: 1.0,
+  ambientGlow: true,
+  shockwaves: true,
+  glitchEffect: true,
+  nightMode: 'auto',
+  nightBrightness: 0.58,
+  gpuShader: true,
+  laserScan: true,
+  chromaSync: true
+};
+
+function parseWallpaperColorToHue(colorStr, fallback) {
+  if (!colorStr) return fallback;
+  const parts = colorStr.split(' ').map(Number);
+  if (parts.length < 3 || parts.some(isNaN)) return fallback;
+
+  const [r, g, b] = parts;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+
+  if (d === 0) return fallback;
+  let h;
+  switch (max) {
+    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+    case g: h = (b - r) / d + 2; break;
+    case b: h = (r - g) / d + 4; break;
+  }
+  return Math.round(h * 60) % 360;
+}
+
+// Interpolazione morbida lungo il percorso più breve tra due tonalità (0..360)
+function lerpHue(h1, h2, t) {
+  let diff = ((h2 - h1 + 540) % 360) - 180;
+  return (h1 + diff * t + 360) % 360;
+}
+
+let isPaused = false;
+let animFrameId = null;
+
+window.wallpaperPropertyListener = {
+  applyUserProperties: function(properties) {
+    if (properties.visualizerstyle) config.visualizerStyle = properties.visualizerstyle.value;
+    if (properties.colormode) config.colorMode = properties.colormode.value;
+    if (properties.customcolor) config.customHue = parseWallpaperColorToHue(properties.customcolor.value, 195);
+    if (properties.secondarycolor) config.secondaryHue = parseWallpaperColorToHue(properties.secondarycolor.value, 278);
+    if (properties.showclock) config.showClock = properties.showclock.value;
+    if (properties.showmedia) config.showMedia = properties.showmedia.value;
+    if (properties.hudhoverfade) config.hudHoverFade = properties.hudhoverfade.value;
+    if (properties.hudbottom) config.hudBottomOffset = properties.hudbottom.value;
+    if (properties.hudscale) config.hudScale = properties.hudscale.value / 100;
+    if (properties.radiusscale) config.radiusMultiplier = properties.radiusscale.value / 100;
+    if (properties.sensitivity) config.sensitivity = properties.sensitivity.value / 100;
+    if (properties.ambientglow) config.ambientGlow = properties.ambientglow.value;
+    if (properties.shockwaves) config.shockwaves = properties.shockwaves.value;
+    if (properties.glitcheffect) config.glitchEffect = properties.glitcheffect.value;
+    if (properties.nightmode) config.nightMode = properties.nightmode.value;
+    if (properties.nightbrightness) config.nightBrightness = properties.nightbrightness.value / 100;
+    if (properties.gpushader) config.gpuShader = properties.gpushader.value;
+    if (properties.laserscan) config.laserScan = properties.laserscan.value;
+    if (properties.chromasync) config.chromaSync = properties.chromasync.value;
+  },
+  setPaused: function(paused) {
+    isPaused = paused;
+    if (!isPaused && !animFrameId) {
+      animFrameId = requestAnimationFrame(loop);
+    }
+  }
+};
+
+const audio = new AudioEngine(96);
+const shader = new VortexShader('gl-canvas', 'bg.jpg');
+const fx = new OverlayFX('fx-canvas');
+const hud = new HudController(config);
+const chroma = new ChromaSync();
+
+let hueOffset = 112;
+let continuousHue = 112;
+
+function loop(now) {
+  if (isPaused) {
+    animFrameId = null;
+    return;
+  }
+
+  audio.update(now, config.sensitivity);
+
+  let primaryHue, secondaryHue, hueRad;
+
+  if (config.colorMode === 'rgb') {
+    const step = 0.25 + audio.bassEnergy * 0.9;
+    hueOffset = (hueOffset + step) % 360;
+    continuousHue += step;
+    primaryHue = hueOffset;
+    secondaryHue = (hueOffset + 65) % 360;
+    hueRad = (continuousHue * 0.25) * Math.PI / 180;
+  } else if (config.colorMode === 'dual') {
+    // Onda lenta tra Primary Color e Secondary Color
+    const blend = Math.sin(now * 0.0012) * 0.5 + 0.5;
+    primaryHue = config.customHue;
+    secondaryHue = config.secondaryHue;
+    hueOffset = lerpHue(primaryHue, secondaryHue, blend);
+    hueRad = ((hueOffset - 112) * Math.PI) / 180;
+  } else {
+    // Colore singolo fisso
+    primaryHue = config.customHue;
+    secondaryHue = config.customHue;
+    hueOffset = config.customHue;
+    hueRad = ((config.customHue - 112) * Math.PI) / 180;
+  }
+
+  const isNightActive =
+    config.nightMode === 'on' ||
+    (config.nightMode === 'auto' && hud.isNightTime);
+
+  const dimFactor = isNightActive ? config.nightBrightness : 1.0;
+
+  shader.render(
+    now * 0.001,
+    audio.bassEnergy,
+    hueRad,
+    (primaryHue % 360) / 360,
+    (secondaryHue % 360) / 360,
+    dimFactor,
+    config.gpuShader,
+    config.laserScan,
+    config.ambientGlow
+  );
+
+  // Passiamo primaryHue e secondaryHue a OverlayFX e HudController
+  const colorState = {
+    mode: config.colorMode,
+    hueOffset: hueOffset,
+    primaryHue: primaryHue,
+    secondaryHue: secondaryHue
+  };
+
+  fx.render(now, audio, config, colorState, dimFactor);
+  hud.updateStyles(colorState, audio, dimFactor, now);
+
+  if (config.chromaSync) {
+    chroma.update(now, hueOffset, audio.bassEnergy, config.colorMode !== 'rgb');
+  }
+
+  animFrameId = requestAnimationFrame(loop);
+}
+
+animFrameId = requestAnimationFrame(loop);

@@ -1,0 +1,153 @@
+{
+  "file": "index.html",
+  "title": "Razer Vortex Chroma Studio [4K Audio Reactive]",
+  "description": "4K Audio Reactive Razer Vortex wallpaper powered by a custom WebGL GPU shader and modular 3-band visualizer. Features full RGB spectrum cycle, Dual-Color gradient mode, single accent color picker, ambient side aura, dynamic Now Playing widget with album art & real-time progress bar, Laser Scan logo effect, magnetic mouse trail, and customizable Night Mode.",
+  "tags": ["Razer", "Technology", "Music", "Sci-Fi", "Abstract"],
+  "preview": "preview.jpg",
+  "type": "web",
+  "general": {
+    "supportsaudioprocessing": true,
+    "supportsled": true,
+    "properties": {
+      "visualizerstyle": {
+        "order": 1,
+        "text": "Visualizer Style",
+        "type": "combo",
+        "value": "bars",
+        "options": [
+          { "label": "Classic (3-Band Radial Bars)", "value": "bars" },
+          { "label": "Continuous Neon Wave", "value": "wave" },
+          { "label": "Cyber Dual Mirror", "value": "cyber" }
+        ]
+      },
+      "colormode": {
+        "order": 2,
+        "text": "Color Theme Mode",
+        "type": "combo",
+        "value": "rgb",
+        "options": [
+          { "label": "Full RGB Spectrum Cycle", "value": "rgb" },
+          { "label": "Dual-Color Gradient (Primary + Secondary)", "value": "dual" },
+          { "label": "Single Static Accent Color", "value": "single" }
+        ]
+      },
+      "customcolor": {
+        "order": 3,
+        "text": "Primary Accent Color",
+        "type": "color",
+        "value": "0.0 0.75 1.0"
+      },
+      "secondarycolor": {
+        "order": 4,
+        "text": "Secondary Accent Color (for Dual-Color Mode)",
+        "type": "color",
+        "value": "0.65 0.15 1.0"
+      },
+      "ambientglow": {
+        "order": 5,
+        "text": "Ambient Side Aura (Synced RGB & Bass)",
+        "type": "bool",
+        "value": true
+      },
+      "gpushader": {
+        "order": 6,
+        "text": "GPU Light Wave on Trails (WebGL)",
+        "type": "bool",
+        "value": true
+      },
+      "laserscan": {
+        "order": 7,
+        "text": "Center Logo Laser Scan",
+        "type": "bool",
+        "value": true
+      },
+      "chromasync": {
+        "order": 8,
+        "text": "Sync Razer Chroma / iCUE LEDs",
+        "type": "bool",
+        "value": true
+      },
+      "showclock": {
+        "order": 9,
+        "text": "Show Clock & Date",
+        "type": "bool",
+        "value": true
+      },
+      "showmedia": {
+        "order": 10,
+        "text": "Show Now Playing Widget",
+        "type": "bool",
+        "value": true
+      },
+      "hudhoverfade": {
+        "order": 11,
+        "text": "Fade HUD Panels on Mouse Hover",
+        "type": "bool",
+        "value": true
+      },
+      "hudbottom": {
+        "order": 12,
+        "text": "HUD Vertical Offset (px above taskbar)",
+        "type": "slider",
+        "min": 20,
+        "max": 200,
+        "value": 78
+      },
+      "hudscale": {
+        "order": 13,
+        "text": "HUD Panels Scale (%)",
+        "type": "slider",
+        "min": 70,
+        "max": 130,
+        "value": 100
+      },
+      "shockwaves": {
+        "order": 14,
+        "text": "Bass Shockwaves",
+        "type": "bool",
+        "value": true
+      },
+      "glitcheffect": {
+        "order": 15,
+        "text": "Chromatic Glitch on Heavy Bass",
+        "type": "bool",
+        "value": true
+      },
+      "nightmode": {
+        "order": 16,
+        "text": "Night Mode Dimming",
+        "type": "combo",
+        "value": "auto",
+        "options": [
+          { "label": "Auto (10:00 PM - 7:00 AM)", "value": "auto" },
+          { "label": "Always On", "value": "on" },
+          { "label": "Off", "value": "off" }
+        ]
+      },
+      "nightbrightness": {
+        "order": 17,
+        "text": "Night Mode Brightness (%)",
+        "type": "slider",
+        "min": 30,
+        "max": 90,
+        "value": 58
+      },
+      "radiusscale": {
+        "order": 18,
+        "text": "Visualizer Ring Size (%)",
+        "type": "slider",
+        "min": 70,
+        "max": 160,
+        "value": 100
+      },
+      "sensitivity": {
+        "order": 19,
+        "text": "Audio Sensitivity (%)",
+        "type": "slider",
+        "min": 50,
+        "max": 200,
+        "value": 100
+      }
+    }
+  }
+}
