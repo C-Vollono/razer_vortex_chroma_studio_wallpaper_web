@@ -1,0 +1,13 @@
+# File di sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cartelle degli editor di codice
+.vscode/
+.idea/
+
+# File temporanei, log e variabili d'ambiente
+*.log
+*.tmp
+.env
